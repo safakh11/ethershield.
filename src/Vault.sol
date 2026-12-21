@@ -15,7 +15,7 @@ contract Vault {
     function withdraw(uint256 amount) external {
         require(balances[msg.sender] >= amount, "Solde insuffisant");
         balances[msg.sender] -= amount;
-        (bool ok, ) = msg.sender.call{value: amount}("");
+        (bool ok,) = msg.sender.call{value: amount}("");
         require(ok, "Transfert echoue");
         emit Withdrawn(msg.sender, amount);
     }

@@ -16,7 +16,7 @@ contract FixedVault is ReentrancyGuard {
         // Effects : mise a jour AVANT l'envoi
         balances[msg.sender] -= amount;
         // Interactions
-        (bool ok, ) = msg.sender.call{value: amount}("");
+        (bool ok,) = msg.sender.call{value: amount}("");
         require(ok, "Transfert echoue");
     }
 }

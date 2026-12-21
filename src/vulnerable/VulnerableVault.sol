@@ -13,7 +13,7 @@ contract VulnerableVault {
         require(balances[msg.sender] >= amount, "Solde insuffisant");
 
         // ERREUR : interaction AVANT la mise a jour du solde
-        (bool ok, ) = msg.sender.call{value: amount}("");
+        (bool ok,) = msg.sender.call{value: amount}("");
         require(ok, "Transfert echoue");
 
         // "unchecked" reproduit le comportement des anciens contrats (< 0.8).
