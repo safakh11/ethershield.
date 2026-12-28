@@ -9,6 +9,7 @@ Contrats de laboratoire déployés sur réseau local (Anvil / Forge). Aucun acti
 |----|---------------|----------|--------|
 | V-01 | Reentrancy | High | Corrigée |
 | V-02 | Access Control | High | Corrigée |
+| V-03 | tx.origin | High | Corrigée |
 
 ---
 
@@ -93,3 +94,42 @@ propriété passe par `transferOwnership`, elle-même réservée au propriétair
 Un propriétaire unique reste un point de défaillance : une clé volée donne
 tout le contrôle. Un multisig ou des rôles séparés (`AccessControl`)
 réduiraient ce risque.
+
+
+---
+
+## V-03 : Authentification par tx.origin
+
+**Contrat concerné** : `src/vulnerable/VulnerableWallet.sol` (fonction `transferTo`)
+
+**Description**
+La fonction vérifie `tx.origin == owner`. `tx.origin` est l'adresse qui a signé
+la transaction d'origine, même si l'appel passe par d'autres contrats. Un
+contrat malveillant appelé par le propriétaire peut donc agir en son nom.
+
+**Sévérité** : High
+
+**Impact**
+Si le propriétaire interagit avec un contrat piégé (hameçonnage), tous les
+fonds du portefeuille sont transférés à l'attaquant (10 ether dans le test).
+
+**Cause racine**
+Utilisation de `tx.origin` pour l'authentification au lieu de `msg.sender`.
+
+**Preuve**
+- Test : `test/exploits/TxOrigin.t.sol` (`testTxOriginPhishing`)
+- Sortie : `audit/evidence/tx-origin-exploit.txt`
+- Résultat : portefeuille à 0 ether, attaquant à 10 ether.
+
+**Correctif** (`src/fixed/FixedWallet.sol`)
+Remplacement par `require(msg.sender == owner)`.
+
+**Validation**
+`test/fixed/TxOriginFixed.t.sol` :
+- `testPhishingIsBlocked` : le contrat piégé est rejeté, les fonds restent intacts.
+- `testOwnerStillWorks` : le propriétaire peut toujours transférer directement.
+
+**Limites résiduelles**
+Le propriétaire peut toujours signer lui-même un transfert malveillant s'il
+est trompé directement. Un multisig ou des limites de retrait réduiraient
+ce risque.
