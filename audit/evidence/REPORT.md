@@ -11,6 +11,7 @@ Contrats de laboratoire déployés sur réseau local (Anvil / Forge). Aucun acti
 | V-02 | Access Control | High | Corrigée |
 | V-03 | tx.origin | High | Corrigée |
 | V-04 | Signature Replay | High | Corrigée |
+| V-05 | Front-running / MEV | Medium | Corrigée |
 
 ---
 
@@ -179,3 +180,47 @@ et de séparation de domaine (chainId, adresse du contrat).
 Le nonce est global : les signatures doivent être utilisées dans l'ordre.
 Une clé de signature compromise reste un risque total. Il faudrait aussi
 prévoir un mécanisme de révocation ou de rotation de la clé.
+
+
+---
+
+## V-05 : Front-running / MEV
+
+**Contrat concerné** : `src/vulnerable/VulnerableRewardPuzzle.sol` (fonction `claim`)
+
+**Description**
+La solution est transmise en clair dans la transaction. Tant que la transaction
+est en attente, n'importe qui peut lire la solution, la réutiliser et faire
+inclure sa propre transaction avant celle de l'utilisateur légitime
+(en payant plus de gas).
+
+**Sévérité** : Medium
+
+**Impact**
+L'attaquant récupère la récompense (10 ether dans le test) à la place de
+l'utilisateur honnête, qui voit sa transaction échouer.
+
+**Cause racine**
+Le résultat dépend de l'ordre des transactions, et les données sensibles
+sont publiques avant l'inclusion dans un bloc.
+
+**Preuve**
+- Test : `test/exploits/FrontRunning.t.sol` (`testFrontRunnerStealsReward`)
+- Sortie : `audit/evidence/front-running-exploit.txt`
+- Résultat : attaquant à 10 ether, Alice à 0.
+
+**Correctif** (`src/fixed/FixedRewardPuzzle.sol`)
+Schéma commit-reveal : engagement lié à l'adresse (`msg.sender`), solution et
+sel secret, puis révélation au moins un bloc plus tard.
+
+**Validation**
+`test/fixed/FrontRunningFixed.t.sol` :
+- `testHonestUserWins` : l'utilisateur honnête gagne.
+- `testFrontRunnerCannotStealReveal` : la révélation sans engagement ou dans
+  le même bloc est refusée.
+
+**Limites résiduelles**
+Le commit-reveal ne protège pas contre un validateur qui retarde ou censure
+la transaction. Si la solution est faible, elle peut être devinée à partir
+de `solutionHash` public (attaque par dictionnaire). Pour les échanges de
+tokens, il faut d'autres défenses (limite de slippage, mempool privé).
