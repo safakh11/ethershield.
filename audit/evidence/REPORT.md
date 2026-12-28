@@ -267,3 +267,37 @@ L'attaquant ne peut plus bloquer les autres, mais ses propres fonds restent
 bloqués s'il refuse de les retirer. Les boucles non bornées sur de grands
 tableaux sont une autre forme de DoS (limite de gas) qu'il faudrait traiter
 séparément.
+
+
+---
+
+## Analyse statique (Slither)
+
+**Commandes**
+- `slither . --filter-paths "lib|test|src/fixed"` (sortie : `audit/slither-vulnerable.txt`)
+- `slither . --filter-paths "lib|test|src/vulnerable"` (sortie : `audit/slither-fixed.txt`)
+
+### Classification des résultats (contrats vulnérables)
+
+| Détecteur Slither | Contrat | Classement | Justification |
+|---|---|---|---|
+| reentrancy-eth | VulnerableVault | Faille confirmée (V-01) | Exploitée par le test de reentrancy |
+| tx-origin | VulnerableWallet | Faille confirmée (V-03) | Exploitée par le test d'hameçonnage |
+| (à compléter) | ... | Faux positif | (raison) |
+
+### Failles prouvées mais non détectées par Slither
+
+| Faille | Contrat | Pourquoi Slither ne la voit pas |
+|---|---|---|
+| V-02 Access Control | VulnerableTreasury | Absence de vérification : il n'y a pas de schéma syntaxique à repérer |
+| V-04 Signature Replay | VulnerableSigVault | Erreur de conception du message signé |
+| V-05 Front-running | VulnerableRewardPuzzle | Dépend de l'ordre des transactions, hors du code |
+| V-06 Denial of Service | VulnerableAuction | Dépend du comportement d'un contrat tiers |
+
+### Résultat sur les contrats corrigés
+(Décrivez ce que Slither signale encore sur `src/fixed/` et pourquoi
+c'est acceptable ou non.)
+
+### Limites de l'analyse statique
+Slither ne remplace ni les tests d'exploitation, ni le fuzzing, ni un audit
+manuel. Il produit des faux positifs et manque les failles de logique.

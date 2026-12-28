@@ -1,0 +1,88 @@
+C:\Users\skhed\AppData\Local\Programs\Python\Python312\Lib\site-packages\slither\utils\output.py:10: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import require
+'forge clean' running (wd: C:\dev\ethershield)
+'forge build --build-info --skip */test/** */script/** --force' running (wd: C:\dev\ethershield)
+INFO:Detectors:
+VulnerableRewardPuzzle.claim(string) (src/vulnerable/VulnerableRewardPuzzle.sol#14-21) sends eth to arbitrary user
+	Dangerous calls:
+	- (ok) = msg.sender.call{value: address(this).balance}() (src/vulnerable/VulnerableRewardPuzzle.sol#19)
+VulnerableSigVault.withdraw(address,uint256,bytes) (src/vulnerable/VulnerableSigVault.sol#17-25) sends eth to arbitrary user
+	Dangerous calls:
+	- (ok) = to.call{value: amount}() (src/vulnerable/VulnerableSigVault.sol#23)
+VulnerableWallet.transferTo(address,uint256) (src/vulnerable/VulnerableWallet.sol#14-19) sends eth to arbitrary user
+	Dangerous calls:
+	- (ok) = to.call{value: amount}() (src/vulnerable/VulnerableWallet.sol#17)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#functions-that-send-ether-to-arbitrary-destinations
+INFO:Detectors:
+Reentrancy in VulnerableAuction.bid() (src/vulnerable/VulnerableAuction.sol#9-21):
+	External calls:
+	- (ok) = highestBidder.call{value: highestBid}() (src/vulnerable/VulnerableAuction.sol#15)
+	State variables written after the call(s):
+	- highestBid = msg.value (src/vulnerable/VulnerableAuction.sol#20)
+	VulnerableAuction.highestBid (src/vulnerable/VulnerableAuction.sol#7) can be used in cross function reentrancies:
+	- VulnerableAuction.bid() (src/vulnerable/VulnerableAuction.sol#9-21)
+	- VulnerableAuction.highestBid (src/vulnerable/VulnerableAuction.sol#7)
+	- highestBidder = msg.sender (src/vulnerable/VulnerableAuction.sol#19)
+	VulnerableAuction.highestBidder (src/vulnerable/VulnerableAuction.sol#6) can be used in cross function reentrancies:
+	- VulnerableAuction.bid() (src/vulnerable/VulnerableAuction.sol#9-21)
+	- VulnerableAuction.highestBidder (src/vulnerable/VulnerableAuction.sol#6)
+Reentrancy in VulnerableVault.withdraw(uint256) (src/vulnerable/VulnerableVault.sol#12-24):
+	External calls:
+	- (ok) = msg.sender.call{value: amount}() (src/vulnerable/VulnerableVault.sol#16)
+	State variables written after the call(s):
+	- balances[msg.sender] -= amount (src/vulnerable/VulnerableVault.sol#22)
+	VulnerableVault.balances (src/vulnerable/VulnerableVault.sol#6) can be used in cross function reentrancies:
+	- VulnerableVault.balances (src/vulnerable/VulnerableVault.sol#6)
+	- VulnerableVault.deposit() (src/vulnerable/VulnerableVault.sol#8-10)
+	- VulnerableVault.withdraw(uint256) (src/vulnerable/VulnerableVault.sol#12-24)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities
+INFO:Detectors:
+VulnerableWallet.transferTo(address,uint256) (src/vulnerable/VulnerableWallet.sol#14-19) uses tx.origin for authorization: require(bool,string)(tx.origin == owner,Not owner) (src/vulnerable/VulnerableWallet.sol#16)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#dangerous-usage-of-txorigin
+INFO:Detectors:
+VulnerableSigVault.constructor(address)._signer (src/vulnerable/VulnerableSigVault.sol#11) lacks a zero-check on :
+		- signer = _signer (src/vulnerable/VulnerableSigVault.sol#12)
+VulnerableSigVault.withdraw(address,uint256,bytes).to (src/vulnerable/VulnerableSigVault.sol#17) lacks a zero-check on :
+		- (ok) = to.call{value: amount}() (src/vulnerable/VulnerableSigVault.sol#23)
+VulnerableTreasury.setOwner(address).newOwner (src/vulnerable/VulnerableTreasury.sol#22) lacks a zero-check on :
+		- owner = newOwner (src/vulnerable/VulnerableTreasury.sol#23)
+VulnerableWallet.transferTo(address,uint256).to (src/vulnerable/VulnerableWallet.sol#14) lacks a zero-check on :
+		- (ok) = to.call{value: amount}() (src/vulnerable/VulnerableWallet.sol#17)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#missing-zero-address-validation
+INFO:Detectors:
+Reentrancy in Vault.withdraw(uint256) (src/Vault.sol#15-21):
+	External calls:
+	- (ok) = msg.sender.call{value: amount}() (src/Vault.sol#18)
+	Event emitted after the call(s):
+	- Withdrawn(msg.sender,amount) (src/Vault.sol#20)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-3
+INFO:Detectors:
+Pragma version^0.8.24 (src/Vault.sol#2) necessitates a version too recent to be trusted. Consider deploying with 0.8.18.
+Pragma version^0.8.24 (src/vulnerable/VulnerableAuction.sol#2) necessitates a version too recent to be trusted. Consider deploying with 0.8.18.
+Pragma version^0.8.24 (src/vulnerable/VulnerableRewardPuzzle.sol#2) necessitates a version too recent to be trusted. Consider deploying with 0.8.18.
+Pragma version^0.8.24 (src/vulnerable/VulnerableSigVault.sol#2) necessitates a version too recent to be trusted. Consider deploying with 0.8.18.
+Pragma version^0.8.24 (src/vulnerable/VulnerableTreasury.sol#2) necessitates a version too recent to be trusted. Consider deploying with 0.8.18.
+Pragma version^0.8.24 (src/vulnerable/VulnerableVault.sol#2) necessitates a version too recent to be trusted. Consider deploying with 0.8.18.
+Pragma version^0.8.24 (src/vulnerable/VulnerableWallet.sol#2) necessitates a version too recent to be trusted. Consider deploying with 0.8.18.
+solc-0.8.24 is not recommended for deployment
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#incorrect-versions-of-solidity
+INFO:Detectors:
+Low level call in Vault.withdraw(uint256) (src/Vault.sol#15-21):
+	- (ok) = msg.sender.call{value: amount}() (src/Vault.sol#18)
+Low level call in VulnerableAuction.bid() (src/vulnerable/VulnerableAuction.sol#9-21):
+	- (ok) = highestBidder.call{value: highestBid}() (src/vulnerable/VulnerableAuction.sol#15)
+Low level call in VulnerableRewardPuzzle.claim(string) (src/vulnerable/VulnerableRewardPuzzle.sol#14-21):
+	- (ok) = msg.sender.call{value: address(this).balance}() (src/vulnerable/VulnerableRewardPuzzle.sol#19)
+Low level call in VulnerableSigVault.withdraw(address,uint256,bytes) (src/vulnerable/VulnerableSigVault.sol#17-25):
+	- (ok) = to.call{value: amount}() (src/vulnerable/VulnerableSigVault.sol#23)
+Low level call in VulnerableTreasury.withdrawAll() (src/vulnerable/VulnerableTreasury.sol#26-30):
+	- (ok) = owner.call{value: address(this).balance}() (src/vulnerable/VulnerableTreasury.sol#28)
+Low level call in VulnerableVault.withdraw(uint256) (src/vulnerable/VulnerableVault.sol#12-24):
+	- (ok) = msg.sender.call{value: amount}() (src/vulnerable/VulnerableVault.sol#16)
+Low level call in VulnerableWallet.transferTo(address,uint256) (src/vulnerable/VulnerableWallet.sol#14-19):
+	- (ok) = to.call{value: amount}() (src/vulnerable/VulnerableWallet.sol#17)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
+INFO:Detectors:
+VulnerableWallet.owner (src/vulnerable/VulnerableWallet.sol#6) should be immutable 
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#state-variables-that-could-be-declared-immutable
+INFO:Slither:. analyzed (25 contracts with 93 detectors), 27 result(s) found

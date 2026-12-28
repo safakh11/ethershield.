@@ -1,0 +1,63 @@
+C:\Users\skhed\AppData\Local\Programs\Python\Python312\Lib\site-packages\slither\utils\output.py:10: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import require
+'forge clean' running (wd: C:\dev\ethershield)
+'forge build --build-info --skip */test/** */script/** --force' running (wd: C:\dev\ethershield)
+INFO:Detectors:
+FixedSigVault.withdraw(address,uint256,uint256,bytes) (src/fixed/FixedSigVault.sol#20-34) sends eth to arbitrary user
+	Dangerous calls:
+	- (ok) = to.call{value: amount}() (src/fixed/FixedSigVault.sol#32)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#functions-that-send-ether-to-arbitrary-destinations
+INFO:Detectors:
+FixedRewardPuzzle.reveal(string,bytes32) (src/fixed/FixedRewardPuzzle.sol#24-36) uses a dangerous strict equality:
+	- require(bool,string)(keccak256(bytes)(abi.encodePacked(msg.sender,solution,salt)) == c.hash,Engagement invalide) (src/fixed/FixedRewardPuzzle.sol#28)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#dangerous-strict-equalities
+INFO:Detectors:
+FixedSigVault.constructor(address)._signer (src/fixed/FixedSigVault.sol#14) lacks a zero-check on :
+		- signer = _signer (src/fixed/FixedSigVault.sol#15)
+FixedSigVault.withdraw(address,uint256,uint256,bytes).to (src/fixed/FixedSigVault.sol#20) lacks a zero-check on :
+		- (ok) = to.call{value: amount}() (src/fixed/FixedSigVault.sol#32)
+FixedWallet.transferTo(address,uint256).to (src/fixed/FixedWallet.sol#13) lacks a zero-check on :
+		- (ok) = to.call{value: amount}() (src/fixed/FixedWallet.sol#16)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#missing-zero-address-validation
+INFO:Detectors:
+Reentrancy in Vault.withdraw(uint256) (src/Vault.sol#15-21):
+	External calls:
+	- (ok) = msg.sender.call{value: amount}() (src/Vault.sol#18)
+	Event emitted after the call(s):
+	- Withdrawn(msg.sender,amount) (src/Vault.sol#20)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-3
+INFO:Detectors:
+FixedSigVault.withdraw(address,uint256,uint256,bytes) (src/fixed/FixedSigVault.sol#20-34) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(block.timestamp <= deadline,Signature expiree) (src/fixed/FixedSigVault.sol#22)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+INFO:Detectors:
+Pragma version^0.8.24 (src/Vault.sol#2) necessitates a version too recent to be trusted. Consider deploying with 0.8.18.
+Pragma version^0.8.24 (src/fixed/FixedAuction.sol#2) necessitates a version too recent to be trusted. Consider deploying with 0.8.18.
+Pragma version^0.8.24 (src/fixed/FixedRewardPuzzle.sol#2) necessitates a version too recent to be trusted. Consider deploying with 0.8.18.
+Pragma version^0.8.24 (src/fixed/FixedSigVault.sol#2) necessitates a version too recent to be trusted. Consider deploying with 0.8.18.
+Pragma version^0.8.24 (src/fixed/FixedTreasury.sol#2) necessitates a version too recent to be trusted. Consider deploying with 0.8.18.
+Pragma version^0.8.24 (src/fixed/FixedVault.sol#2) necessitates a version too recent to be trusted. Consider deploying with 0.8.18.
+Pragma version^0.8.24 (src/fixed/FixedWallet.sol#2) necessitates a version too recent to be trusted. Consider deploying with 0.8.18.
+solc-0.8.24 is not recommended for deployment
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#incorrect-versions-of-solidity
+INFO:Detectors:
+Low level call in Vault.withdraw(uint256) (src/Vault.sol#15-21):
+	- (ok) = msg.sender.call{value: amount}() (src/Vault.sol#18)
+Low level call in FixedAuction.withdraw() (src/fixed/FixedAuction.sol#22-29):
+	- (ok) = msg.sender.call{value: amount}() (src/fixed/FixedAuction.sol#27)
+Low level call in FixedRewardPuzzle.reveal(string,bytes32) (src/fixed/FixedRewardPuzzle.sol#24-36):
+	- (ok) = msg.sender.call{value: address(this).balance}() (src/fixed/FixedRewardPuzzle.sol#34)
+Low level call in FixedSigVault.withdraw(address,uint256,uint256,bytes) (src/fixed/FixedSigVault.sol#20-34):
+	- (ok) = to.call{value: amount}() (src/fixed/FixedSigVault.sol#32)
+Low level call in FixedTreasury.withdrawAll() (src/fixed/FixedTreasury.sol#19-22):
+	- (ok) = owner().call{value: address(this).balance}() (src/fixed/FixedTreasury.sol#20)
+Low level call in FixedVault.withdraw(uint256) (src/fixed/FixedVault.sol#13-21):
+	- (ok) = msg.sender.call{value: amount}() (src/fixed/FixedVault.sol#19)
+Low level call in FixedWallet.transferTo(address,uint256) (src/fixed/FixedWallet.sol#13-18):
+	- (ok) = to.call{value: amount}() (src/fixed/FixedWallet.sol#16)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
+INFO:Detectors:
+FixedWallet.owner (src/fixed/FixedWallet.sol#5) should be immutable 
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#state-variables-that-could-be-declared-immutable
+INFO:Slither:. analyzed (25 contracts with 93 detectors), 23 result(s) found
