@@ -10,6 +10,7 @@ Contrats de laboratoire déployés sur réseau local (Anvil / Forge). Aucun acti
 | V-01 | Reentrancy | High | Corrigée |
 | V-02 | Access Control | High | Corrigée |
 | V-03 | tx.origin | High | Corrigée |
+| V-04 | Signature Replay | High | Corrigée |
 
 ---
 
@@ -133,3 +134,48 @@ Remplacement par `require(msg.sender == owner)`.
 Le propriétaire peut toujours signer lui-même un transfert malveillant s'il
 est trompé directement. Un multisig ou des limites de retrait réduiraient
 ce risque.
+
+
+---
+
+## V-04 : Signature Replay
+
+**Contrat concerné** : `src/vulnerable/VulnerableSigVault.sol` (fonction `withdraw`)
+
+**Description**
+Le contrat accepte un retrait si la signature est valide. Le message signé ne
+contient que le destinataire et le montant : ni nonce, ni expiration, ni
+information sur le contrat ou la chaîne. Une même signature est donc
+réutilisable indéfiniment.
+
+**Sévérité** : High
+
+**Impact**
+Une seule autorisation de 1 ether permet de vider tout le vault
+(10 ether dans le test) en rejouant la signature.
+
+**Cause racine**
+Absence de mécanisme d'unicité (nonce), de validité temporelle (deadline)
+et de séparation de domaine (chainId, adresse du contrat).
+
+**Preuve**
+- Test : `test/exploits/SignatureReplay.t.sol` (`testSignatureReplayDrainsVault`)
+- Sortie : `audit/evidence/signature-replay-exploit.txt`
+- Résultat : vault à 0 ether, bénéficiaire à 10 ether.
+
+**Correctif** (`src/fixed/FixedSigVault.sol`)
+1. Nonce incrémenté à chaque retrait, inclus dans le message signé.
+2. Date d'expiration (`deadline`) vérifiée.
+3. Signature structurée EIP-712 (domaine : nom, version, chainId, adresse du contrat).
+
+**Validation**
+`test/fixed/SignatureReplayFixed.t.sol` :
+- `testLegitWithdrawWorks` : un retrait légitime fonctionne.
+- `testReplayIsBlocked` : la même signature est refusée la deuxième fois.
+- `testExpiredSignatureIsRejected` : une signature expirée est refusée.
+- `testSignatureCannotBeUsedOnAnotherContract` : une signature ne vaut que pour son contrat.
+
+**Limites résiduelles**
+Le nonce est global : les signatures doivent être utilisées dans l'ordre.
+Une clé de signature compromise reste un risque total. Il faudrait aussi
+prévoir un mécanisme de révocation ou de rotation de la clé.
