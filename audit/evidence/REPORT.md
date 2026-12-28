@@ -12,7 +12,7 @@ Contrats de laboratoire déployés sur réseau local (Anvil / Forge). Aucun acti
 | V-03 | tx.origin | High | Corrigée |
 | V-04 | Signature Replay | High | Corrigée |
 | V-05 | Front-running / MEV | Medium | Corrigée |
-
+| V-06 | Denial of Service | Medium | Corrigée |
 ---
 
 ## V-01 : Reentrancy
@@ -224,3 +224,46 @@ Le commit-reveal ne protège pas contre un validateur qui retarde ou censure
 la transaction. Si la solution est faible, elle peut être devinée à partir
 de `solutionHash` public (attaque par dictionnaire). Pour les échanges de
 tokens, il faut d'autres défenses (limite de slippage, mempool privé).
+
+
+---
+
+## V-06 : Denial of Service (échec d'appel externe)
+
+**Contrat concerné** : `src/vulnerable/VulnerableAuction.sol` (fonction `bid`)
+
+**Description**
+Chaque nouvelle offre déclenche le remboursement immédiat de l'ancien meilleur
+enchérisseur par un appel externe, avec `require` sur son succès. Si l'ancien
+enchérisseur est un contrat qui refuse l'ETH, le remboursement échoue et la
+nouvelle offre est annulée.
+
+**Sévérité** : Medium
+
+**Impact**
+Un attaquant bloque définitivement l'enchère et la remporte avec une offre
+inférieure à celles des autres participants (2 ether contre 3 ether dans le test).
+
+**Cause racine**
+Dépendance du fonctionnement du contrat au succès d'un appel externe vers
+une adresse contrôlée par un tiers (remboursement « push »).
+
+**Preuve**
+- Test : `test/exploits/DoS.t.sol` (`testAuctionIsBlocked`)
+- Sortie : `audit/evidence/dos-exploit.txt`
+- Résultat : l'offre de 3 ether est rejetée, l'attaquant reste gagnant à 2 ether.
+
+**Correctif** (`src/fixed/FixedAuction.sol`)
+Modèle « pull payment » : les remboursements sont enregistrés dans
+`pendingReturns` et chaque utilisateur les retire lui-même avec `withdraw()`.
+
+**Validation**
+`test/fixed/DoSFixed.t.sol` :
+- `testAuctionContinuesDespiteAttacker` : l'enchère continue malgré l'attaquant.
+- `testOutbidUserCanWithdraw` : un enchérisseur dépassé récupère ses fonds.
+
+**Limites résiduelles**
+L'attaquant ne peut plus bloquer les autres, mais ses propres fonds restent
+bloqués s'il refuse de les retirer. Les boucles non bornées sur de grands
+tableaux sont une autre forme de DoS (limite de gas) qu'il faudrait traiter
+séparément.
