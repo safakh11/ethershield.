@@ -301,3 +301,35 @@ c'est acceptable ou non.)
 ### Limites de l'analyse statique
 Slither ne remplace ni les tests d'exploitation, ni le fuzzing, ni un audit
 manuel. Il produit des faux positifs et manque les failles de logique.
+
+
+---
+
+## Fuzzing et invariants (module M5)
+
+**Configuration** (`foundry.toml`) : 1000 essais de fuzzing, 256 séries
+d'invariants de profondeur 50.
+
+### Fuzzing
+
+| Test | Propriété vérifiée |
+|---|---|
+| `testFuzz_DepositThenWithdraw` | Pour tout montant, dépôt puis retrait rend exactement la somme |
+| `testFuzz_CannotWithdrawMoreThanDeposited` | Retirer plus que le dépôt échoue toujours |
+| `testFuzz_OnlyOwnerCanSetFee` | Aucune adresse tierce ne modifie les frais |
+| `testFuzz_OnlyOwnerCanTransferOwnership` | Aucune adresse tierce ne prend la propriété |
+
+### Invariants (`FixedVault`)
+
+| Invariant | Signification |
+|---|---|
+| `invariant_BalanceMatchesHistory` | ETH détenu = total déposé - total retiré |
+| `invariant_VaultIsSolvent` | ETH détenu = somme des soldes enregistrés |
+
+**Preuves** : `audit/evidence/fuzzing.txt`, `audit/evidence/invariants.txt`.
+
+**Limites**
+Le fuzzing explore un grand nombre de cas sans prouver l'absence de faille.
+Les invariants testés se limitent au vault ; les autres contrats corrigés
+pourraient recevoir les leurs (par exemple, pour l'enchère : somme des
+remboursements en attente + meilleure offre = ETH détenu).

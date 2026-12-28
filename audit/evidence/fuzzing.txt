@@ -1,0 +1,13 @@
+Compiler run successful!
+
+Ran 2 tests for test/fixed/FixedVaultFuzz.t.sol:FixedVaultFuzzTest
+[PASS] testFuzz_CannotWithdrawMoreThanDeposited(uint96,uint96) (runs: 1000, μ: 92118, ~: 93451)
+[PASS] testFuzz_DepositThenWithdraw(uint96) (runs: 1000, μ: 115799, ~: 116312)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 39.13ms (76.64ms CPU time)
+
+Ran 2 tests for test/fixed/FixedTreasuryFuzz.t.sol:FixedTreasuryFuzzTest
+[PASS] testFuzz_OnlyOwnerCanSetFee(address,uint256) (runs: 1000, μ: 36882, ~: 36918)
+[PASS] testFuzz_OnlyOwnerCanTransferOwnership(address,address) (runs: 1000, μ: 42599, ~: 42743)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 39.21ms (76.74ms CPU time)
+
+Ran 2 test suites in 40.28ms (78.34ms CPU time): 4 tests passed, 0 failed, 0 skipped (4 total tests)
